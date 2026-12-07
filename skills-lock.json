@@ -1,40 +1,47 @@
 {
-  "version": 1,
   "skills": {
     "agents-sdk": {
+      "computedHash": "19228b1da937f2bcd6215836f7e4421433f0721e51c459c7a52cb92ee6740ed0",
       "source": "cloudflare/skills",
-      "sourceType": "github",
-      "computedHash": "921f2a43c0f58851a8bf9faaeb3641fa3108f3a94e787ca8e948626342988658"
+      "sourceType": "github"
     },
     "astro": {
+      "computedHash": "b1d87243b317b82f2d3f99075410c7dcf5c3cd3e25640fca62692736407bb906",
       "source": "astrolicious/agent-skills",
-      "sourceType": "github",
-      "computedHash": "597a4587f30f1152d3ab2923e84db842a18604e09e16885ffa067730fb435d9d"
+      "sourceType": "github"
     },
     "building-ai-agent-on-cloudflare": {
+      "computedHash": "19122f27deb3bd380f50e11ce8f320c9011eee3cbeadea3dd65d6ecb8f24a999",
       "source": "cloudflare/skills",
-      "sourceType": "github",
-      "computedHash": "e1d8051a52bd96c307a7781fc045a9155f86750e25f151675c19709c88d78468"
+      "sourceType": "github"
     },
     "cloudflare": {
+      "computedHash": "693e4012f97c8028b2b079d464fcfa52216aa05d11b0e6b301aad6869f3484a4",
       "source": "cloudflare/skills",
-      "sourceType": "github",
-      "computedHash": "02ef72b4906d295d03da15d52357babdef06a762f0374b85c89c73c9b22a7bad"
+      "sourceType": "github"
     },
     "durable-objects": {
+      "computedHash": "2e576280f566588b3ccf6cf950dc7bbf15070af2833d79d7c3b863547e78d0e3",
       "source": "cloudflare/skills",
-      "sourceType": "github",
-      "computedHash": "72efa2277fea08f43b393c74abaacc9fa575e20bc63bdc9d46829b8a39352852"
+      "sourceType": "github"
+    },
+    "ui-sdk": {
+      "commit": "5b6fc411531074bd00886a11d51fdaf4ad277b53",
+      "computedHash": "1528778f4a86bf0550a44ccb18d69b2ecbbaef0f6ca528e5a23bbd77f2a7c87e",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
+      "sourceType": "github"
     },
     "workers-best-practices": {
+      "computedHash": "1b3d7c9775b20a8437c4a886f613984c8f2fc9b1caa6ad3facc218c085658f60",
       "source": "cloudflare/skills",
-      "sourceType": "github",
-      "computedHash": "420e1ad3eaeb8ed2016e6b34fff3757de6aa39899ec2bd6e9784a29c38e70f9a"
+      "sourceType": "github"
     },
     "wrangler": {
+      "computedHash": "293d29150df080b7f60e1d5feda8223307ef6b5decb7d8b9fec2a9cb31857021",
       "source": "cloudflare/skills",
-      "sourceType": "github",
-      "computedHash": "cd0ac8f97a2f54d19166acfd380fca8236db5e9f37d3b2066f713967e2673d36"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

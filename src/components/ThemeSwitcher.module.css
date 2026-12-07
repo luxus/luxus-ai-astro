@@ -1,0 +1,56 @@
+.control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+
+.indicator {
+  position: absolute;
+  z-index: -1;
+  top: var(--segmented-control-indicator-top);
+  left: var(--segmented-control-indicator-left);
+  width: var(--segmented-control-indicator-width);
+  height: var(--segmented-control-indicator-height);
+  background: var(--ink);
+  border-radius: 1px;
+  transition:
+    top 180ms var(--ease-out),
+    left 180ms var(--ease-out),
+    width 180ms var(--ease-out),
+    height 180ms var(--ease-out);
+}
+
+.indicator:not([data-visible]) {
+  opacity: 0;
+}
+
+.indicator[data-activation-direction="none"] {
+  transition: none;
+}
+
+.item {
+  border: 0;
+  background: transparent;
+  padding: 0.24rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-radius: 1px;
+  transition: color 150ms var(--ease-out);
+}
+
+.item:hover {
+  color: var(--ink);
+}
+
+.item[data-checked] {
+  color: var(--bg);
+}

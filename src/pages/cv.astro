@@ -1,0 +1,335 @@
+---
+import CvExplorer from '../components/CvExplorer.svelte';
+import { CAPABILITY_GROUPS, LANGUAGES, loadCvEntries } from '../data/cv';
+import { SITE, SOCIAL_LINKS } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { entries, source } = await loadCvEntries();
+---
+
+<BaseLayout
+  title={`Curriculum Vitae — ${SITE.name}`}
+  description={`Curriculum Vitae for ${SITE.name} — cybersecurity engineering, zero-trust architecture, cloud security, and enterprise advisory.`}
+>
+  <section class="band">
+    <div class="frame section-pad">
+      <div class="cv-head">
+        <div>
+          <p class="eyebrow">01 / Curriculum Vitae</p>
+          <h1 class="display-title cv-name">{SITE.name}</h1>
+          <p class="cv-subtitle">{SITE.bio}</p>
+        </div>
+
+        <dl class="cv-facts">
+          <div>
+            <dt>Handle</dt>
+            <dd class="mono">{SITE.handle}</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>{SITE.location}</dd>
+          </div>
+          <div>
+            <dt>Origin</dt>
+            <dd>{SITE.origin}</dd>
+          </div>
+          <div>
+            <dt>Data Source</dt>
+            <dd class="mono">
+              {source === 'cms' ? 'EmDash CMS' : 'Structured Dossier'}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="frame section-pad rail-grid">
+      <div class="rail-aside">
+        <p class="eyebrow">Trajectory</p>
+        <h2 class="section-title">Roles, education &amp; credentials.</h2>
+        <p class="rail-note">
+          Filter by category, expand entries for details, or export a clean print copy.
+        </p>
+        <div class="no-print">
+          <a href="/_emdash/admin" class="text-link">Manage in EmDash &rarr;</a>
+        </div>
+      </div>
+
+      <div>
+        <CvExplorer entries={entries} client:load />
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="frame section-pad rail-grid">
+      <div class="rail-aside">
+        <p class="eyebrow">Capabilities</p>
+        <h2 class="section-title">Domain &amp; execution.</h2>
+      </div>
+
+      <div class="cap-grid">
+        {
+          CAPABILITY_GROUPS.map((group) => (
+            <div class="cap-card">
+              <h3 class="cap-label mono">{group.label}</h3>
+              <ul class="cap-list">
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="frame section-pad rail-grid">
+      <div class="rail-aside">
+        <p class="eyebrow">Languages &amp; Links</p>
+        <h2 class="section-title">Communication &amp; contact.</h2>
+      </div>
+
+      <div class="lang-contact-grid">
+        <div class="lang-list">
+          {
+            LANGUAGES.map((lang) => (
+              <div class="lang-row">
+                <div>
+                  <span class="lang-name">{lang.language}</span>
+                  <span class="lang-note">{lang.note}</span>
+                </div>
+                <span class="chip">{lang.level}</span>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="contact-card">
+          <p class="mono contact-label">Direct Profiles</p>
+          <ul class="contact-list">
+            {
+              SOCIAL_LINKS.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="contact-link"
+                  >
+                    <span>{link.label}</span>
+                    <span class="mono">{link.display}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cv-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: end;
+  }
+
+  @media (min-width: 840px) {
+    .cv-head {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: 3rem;
+    }
+  }
+
+  .cv-name {
+    margin-top: 0.75rem;
+  }
+
+  .cv-subtitle {
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+
+  .cv-facts {
+    margin: 0;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .cv-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.3rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.84rem;
+  }
+
+  .cv-facts > div:last-child {
+    border-bottom: 0;
+  }
+
+  .cv-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .cv-facts dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .cap-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .cap-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .cap-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+  }
+
+  .cap-label {
+    margin: 0 0 0.85rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .cap-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .cap-list li {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .lang-contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .lang-contact-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .lang-list {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1.15rem;
+  }
+
+  .lang-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .lang-row:last-child {
+    border-bottom: 0;
+  }
+
+  .lang-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .lang-name {
+    font-weight: 500;
+    font-size: 0.94rem;
+  }
+
+  .lang-note {
+    font-size: 0.78rem;
+    color: var(--ink-3);
+  }
+
+  .contact-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 1.15rem;
+  }
+
+  .contact-label {
+    margin: 0 0 0.75rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .contact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.9rem;
+    transition: color 0.15s;
+  }
+
+  .contact-list li:last-child .contact-link {
+    border-bottom: 0;
+  }
+
+  .contact-link span:last-child {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  .contact-link:hover,
+  .contact-link:hover span:last-child {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f7f6f2, #0d0e10);
+  --surface: light-dark(#ffffff, #151618);
+  --surface-2: light-dark(#efede7, #1c1d21);
+  --ink: light-dark(#141412, #f2efe8);
+  --ink-2: light-dark(#4e4d48, #b2afa6);
+  --ink-3: light-dark(#67655e, #8f8c83);
+
+  --rule: light-dark(rgba(20, 20, 18, 0.13), rgba(242, 239, 232, 0.13));
+  --rule-strong: light-dark(rgba(20, 20, 18, 0.28), rgba(242, 239, 232, 0.28));
+
+  --accent: light-dark(#c93118, #f0553a);
+  --accent-hover: light-dark(#a82510, #ff6c52);
+  --accent-soft: light-dark(rgba(201, 49, 24, 0.08), rgba(240, 85, 58, 0.14));
+  --on-accent: #ffffff;
+
+  --frame-max: 1120px;
+  --rail-col: 15rem;
+  --prose-max: 68ch;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-full: 9999px;
+
+  --shadow-overlay: light-dark(
+    0 24px 60px -12px rgba(20, 20, 18, 0.18),
+    0 24px 60px -12px rgba(0, 0, 0, 0.65)
+  );
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

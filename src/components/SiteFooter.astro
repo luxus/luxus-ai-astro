@@ -1,0 +1,83 @@
+---
+import { SITE, SOCIAL_LINKS } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-site-footer>
+  <div class="frame footer-inner">
+    <div class="footer-meta">
+      <span class="mono">{SITE.name}</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="mono muted">{SITE.location}</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="mono muted">{year}</span>
+    </div>
+
+    <div class="footer-links">
+      {
+        SOCIAL_LINKS.map((item) => (
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-link"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a href="/rss.xml" class="footer-link">RSS</a>
+      <a href="/_emdash/admin" class="footer-link muted">CMS</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    margin-top: auto;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    font-size: 0.78rem;
+  }
+
+  .footer-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .sep {
+    color: var(--rule-strong);
+  }
+
+  .muted {
+    color: var(--ink-3);
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-link {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-2);
+    transition: color 0.15s;
+  }
+
+  .footer-link:hover {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,152 @@
+---
+import { NAV_LINKS, SITE } from '../data/site';
+import CommandPalette from './CommandPalette.svelte';
+import ThemeSwitcher from './ThemeSwitcher.svelte';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header band" data-site-header>
+  <div class="frame header-inner">
+    <a href="/" class="brand" aria-label={`${SITE.name} — ${SITE.brand}`}>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">{SITE.brand}</span>
+      <span class="brand-loc" aria-hidden="true">{SITE.locationCode}</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      {
+        NAV_LINKS.map((link) => (
+          <a
+            href={link.href}
+            class:list={['nav-link', { 'is-active': isActive(link.href) }]}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            <span class="nav-code" aria-hidden="true">{link.code}</span>
+            <span>{link.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-tools">
+      <CommandPalette client:load />
+      <ThemeSwitcher client:load />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.75rem;
+    flex-wrap: wrap;
+    padding-block: 0.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-mark {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+
+  .brand-loc {
+    color: var(--ink-3);
+    font-size: 0.7rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .main-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.68rem;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-2);
+    border: 1px solid transparent;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  .nav-link.is-active {
+    color: var(--ink);
+    background: var(--surface);
+    border-color: var(--rule-strong);
+  }
+
+  .nav-code {
+    font-size: 0.65rem;
+    color: var(--ink-3);
+  }
+
+  .nav-link.is-active .nav-code {
+    color: var(--accent);
+  }
+
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 720px) {
+    .brand-loc {
+      display: none;
+    }
+
+    .header-inner {
+      gap: 0.65rem;
+    }
+
+    .main-nav {
+      order: 3;
+      width: 100%;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

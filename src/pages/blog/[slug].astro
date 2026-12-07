@@ -1,0 +1,184 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta } from 'emdash';
+import { Image, PortableText } from 'emdash/ui';
+import { SITE } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/prose.css';
+import { formatDate } from '../../utils/format';
+import { getMediaUrl, getReadingTime } from '../../utils/reading-time';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+  return Astro.rewrite('/404');
+}
+
+let postResult;
+try {
+  postResult = await getEmDashEntry('posts', slug);
+} catch {
+  return Astro.rewrite('/404');
+}
+
+const { entry: post, error, cacheHint } = postResult;
+if (error) throw error;
+if (cacheHint && Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+if (!post) {
+  return Astro.rewrite('/404');
+}
+
+const featuredImageUrl = getMediaUrl(post.data.featured_image, Astro.url.origin);
+const seo = getSeoMeta(post, {
+  siteTitle: SITE.title,
+  siteUrl: Astro.url.origin,
+  path: Astro.url.pathname.replace(/\/$/, ''),
+  defaultOgImage: featuredImageUrl,
+});
+
+const readingTime = getReadingTime(post.data.content);
+const tags = post.data.terms?.tag ?? [];
+const bylines = post.data.bylines ?? [];
+const publishDate = formatDate(post.data.publishedAt);
+---
+
+<BaseLayout
+  title={seo.title}
+  description={seo.description ?? SITE.tagline}
+  image={seo.ogImage ?? undefined}
+  canonical={seo.canonical ?? undefined}
+  robots={seo.robots ?? undefined}
+  type="article"
+  publishedTime={post.data.publishedAt?.toISOString() ?? null}
+  modifiedTime={post.data.updatedAt.toISOString()}
+>
+  <article>
+    <header class="band">
+      <div class="frame section-pad">
+        <a href="/blog" class="text-link back-link">&larr; Back to Blog</a>
+        <h1 class="display-title article-title">{post.data.title}</h1>
+        {post.data.excerpt && <p class="article-excerpt">{post.data.excerpt}</p>}
+
+        {
+          post.data.featured_image && (
+            <figure class="article-cover">
+              <Image image={post.data.featured_image} />
+            </figure>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="band">
+      <div class="frame section-pad rail-grid">
+        <aside class="rail-aside article-meta" aria-label="Article metadata">
+          {
+            publishDate && (
+              <div class="meta-block">
+                <span class="meta-label mono">Published</span>
+                <time
+                  class="meta-value mono"
+                  datetime={post.data.publishedAt?.toISOString()}
+                >
+                  {publishDate}
+                </time>
+              </div>
+            )
+          }
+
+          <div class="meta-block">
+            <span class="meta-label mono">Reading Time</span>
+            <span class="meta-value mono">{readingTime} min</span>
+          </div>
+
+          {
+            bylines.length > 0 && (
+              <div class="meta-block">
+                <span class="meta-label mono">Author</span>
+                <span class="meta-value">
+                  {bylines.map((b) => b.byline.displayName).join(', ')}
+                </span>
+              </div>
+            )
+          }
+
+          {
+            tags.length > 0 && (
+              <div class="meta-block">
+                <span class="meta-label mono">Tags</span>
+                <div class="meta-tags">
+                  {tags.map((tag) => (
+                    <span class="chip">{tag.label}</span>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </aside>
+
+        <div class="prose">
+          {post.data.content && <PortableText value={post.data.content} />}
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link {
+    margin-bottom: 1.5rem;
+  }
+
+  .article-title {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    max-width: 18ch;
+  }
+
+  .article-excerpt {
+    margin: 1.1rem 0 0;
+    font-size: 1.12rem;
+    line-height: 1.58;
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+
+  .article-cover {
+    margin: 2rem 0 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .article-meta {
+    gap: 1.25rem;
+  }
+
+  .meta-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .meta-label {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .meta-value {
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.2rem;
+  }
+</style>

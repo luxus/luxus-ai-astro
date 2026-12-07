@@ -1,80 +1,577 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { FOCUS_AREAS, loadCvEntries } from '../data/cv';
+import { loadPosts } from '../data/posts';
+import { SITE, SOCIAL_LINKS } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../utils/format';
 
-const contacts = [
-  { label: 'GitHub', href: 'https://github.com/luxus', display: 'github.com/luxus' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/luxus', display: 'linkedin.com/in/luxus' },
-  { label: 'X', href: 'https://x.com/luxus', display: 'x.com/luxus' },
-];
+const [{ entries: cvEntries }, { posts, cacheHint }] = await Promise.all([
+  loadCvEntries(),
+  loadPosts({ limit: 4 }),
+]);
+
+if (cacheHint && Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+const previewCv = cvEntries.slice(0, 3);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title={`Kai Löhnert — ${SITE_TITLE}.ai`} description={SITE_DESCRIPTION} />
-  </head>
-  <body>
-    <div class="shell">
-      <div class="bg-grid" aria-hidden="true"></div>
-      <div class="signal-line" aria-hidden="true"></div>
+<BaseLayout title={SITE.title} description={SITE.tagline}>
+  <section class="band hero-band">
+    <div class="frame section-pad">
+      <div class="hero-meta">
+        <span class="eyebrow">Dossier · {SITE.locationCode}</span>
+        <span class="mono coords">{SITE.coordinates}</span>
+      </div>
 
-      <main class="page">
-        <article class="tech-panel">
-          <div class="status-row" aria-hidden="true">
-            <div class="status-item">
-              <span class="status-dot status-dot--blue"></span>
-              <span>STATUS: ACTIVE</span>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 class="display-title">
+            {SITE.name}
+            <span class="hero-handle mono">{SITE.handle}</span>
+          </h1>
+          <p class="hero-lead">{SITE.bio}</p>
+
+          <div class="hero-actions">
+            <a href="/cv" class="btn btn--primary">Read Curriculum Vitae</a>
+            <a href="/blog" class="btn btn--ghost">Blog &amp; Field Notes</a>
+          </div>
+        </div>
+
+        <aside class="portrait-card" aria-label="Profile card">
+          <div class="portrait-wrap">
+            <img
+              src={SITE.avatar}
+              alt={SITE.name}
+              width="240"
+              height="240"
+              class="portrait"
+              loading="eager"
+            />
+          </div>
+          <dl class="dossier-facts">
+            <div>
+              <dt>Base</dt>
+              <dd>{SITE.location}</dd>
             </div>
-            <div class="status-rule"></div>
-            <div class="status-item">
-              <span class="status-dot status-dot--red"></span>
-              <span>SYS: SECURE</span>
+            <div>
+              <dt>Origin</dt>
+              <dd>{SITE.origin}</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>Security · Cloud · AI</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <nav class="social-strip" aria-label="External profiles">
+        <span class="mono strip-label">Vectors</span>
+        <ul class="social-list">
+          {
+            SOCIAL_LINKS.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-item"
+                >
+                  <span class="social-name">{link.label}</span>
+                  <span class="social-url mono">{link.display}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="frame section-pad rail-grid">
+      <div class="rail-aside">
+        <p class="eyebrow">01 / Focus</p>
+        <h2 class="section-title">Security by design, tested adversarially.</h2>
+        <p class="rail-note">
+          Combining engineering rigor, enterprise advisory, and edge systems experimentation.
+        </p>
+      </div>
+
+      <div class="focus-grid">
+        {
+          FOCUS_AREAS.map((area) => (
+            <article class="focus-card">
+              <div class="focus-top">
+                <span class="mono focus-code">{area.code}</span>
+                <span class="mono focus-scope">{area.scope}</span>
+              </div>
+              <h3 class="focus-title">{area.title}</h3>
+              <p class="focus-desc">{area.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="frame section-pad rail-grid">
+      <div class="rail-aside">
+        <p class="eyebrow">02 / Curriculum Vitae</p>
+        <h2 class="section-title">Experience &amp; trajectory.</h2>
+        <p class="rail-note">
+          Interactive dossier with role highlights, education, and printable format.
+        </p>
+        <div>
+          <a href="/cv" class="text-link">Open full CV &rarr;</a>
+        </div>
+      </div>
+
+      <div class="cv-preview">
+        {
+          previewCv.map((entry) => (
+            <a href={`/cv#${entry.slug}`} class="cv-row">
+              <div class="cv-row-meta mono">
+                <span>{entry.period}</span>
+                {entry.location && <span>{entry.location}</span>}
+              </div>
+              <div class="cv-row-main">
+                <h3 class="cv-row-role">{entry.role}</h3>
+                <p class="cv-row-org">{entry.organization}</p>
+              </div>
+              <span class="cv-row-arrow mono" aria-hidden="true">&rarr;</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="frame section-pad rail-grid">
+      <div class="rail-aside">
+        <p class="eyebrow">03 / Writing</p>
+        <h2 class="section-title">Notes &amp; dispatches.</h2>
+        <p class="rail-note">
+          Essays on security architecture, cloud infrastructure, and applied AI.
+        </p>
+        <div class="writing-links">
+          <a href="/blog" class="text-link">All posts &rarr;</a>
+          <a href="/rss.xml" class="text-link">RSS feed</a>
+        </div>
+      </div>
+
+      {
+        posts.length > 0 ? (
+          <div class="post-list">
+            {posts.map((post) => (
+              <a href={`/blog/${post.slug}`} class="post-row">
+                <span class="post-date mono">
+                  {formatDate(post.publishedAt) || 'Draft'}
+                </span>
+                <div class="post-body">
+                  <h3 class="post-title">{post.title}</h3>
+                  {post.excerpt && <p class="post-excerpt">{post.excerpt}</p>}
+                </div>
+                <span class="post-arrow mono" aria-hidden="true">&rarr;</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-writing">
+            <p class="mono empty-tag">Status: Standby</p>
+            <h3 class="empty-title">Field notes forthcoming.</h3>
+            <p class="empty-desc">
+              The blog is wired to EmDash CMS and ready for publishing. First notes on
+              security architecture, cloud infrastructure, and AI systems will appear here.
+            </p>
+            <div class="empty-actions">
+              <a href="/blog" class="btn btn--ghost">Visit Blog Section</a>
+              <a href="/rss.xml" class="text-link">Subscribe via RSS</a>
             </div>
           </div>
-
-          <header class="page-header">
-            <h1>Kai Löhnert</h1>
-            <p class="handle">@luxus</p>
-          </header>
-
-          <div class="divider" aria-hidden="true"></div>
-
-          <section class="about" aria-label="About">
-            <p>
-              Cybersecurity engineer. I design defenses by thinking like the people who break
-              them.
-            </p>
-          </section>
-
-          <nav aria-label="Links">
-            <div class="nav-label">Connection Vectors</div>
-            <ul class="contacts">
-              {
-                contacts.map((c) => (
-                  <li>
-                    <a
-                      class="link-item"
-                      href={c.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span class="link-label">{c.label}</span>
-                      <span class="link-url">{c.display}</span>
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-          </nav>
-        </article>
-
-        <div class="meta" aria-hidden="true">
-          <span>INT.01</span>
-          <span class="meta-rule"></span>
-          <span>ZRH.CH</span>
-        </div>
-      </main>
+        )
+      }
     </div>
-  </body>
-</html>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .coords {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 840px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 17.5rem;
+      gap: 3rem;
+    }
+  }
+
+  .hero-handle {
+    display: inline-block;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--accent);
+    vertical-align: middle;
+    margin-left: 0.4rem;
+    letter-spacing: 0;
+  }
+
+  .hero-lead {
+    margin: 1.35rem 0 0;
+    font-size: clamp(1.05rem, 1.8vw, 1.24rem);
+    line-height: 1.58;
+    color: var(--ink-2);
+    max-width: 52ch;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .portrait-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .portrait-wrap {
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--rule);
+    aspect-ratio: 1 / 1;
+    background: var(--surface-2);
+  }
+
+  .portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dossier-facts {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .dossier-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.78rem;
+  }
+
+  .dossier-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .dossier-facts dd {
+    margin: 0;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .social-strip {
+    margin-top: clamp(2rem, 4.5vw, 3.25rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+  }
+
+  .strip-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .social-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .social-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.2rem 0;
+    transition: color 0.15s;
+  }
+
+  .social-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .social-url {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  .social-item:hover .social-name,
+  .social-item:hover .social-url {
+    color: var(--accent);
+  }
+
+  /* Focus grid */
+  .focus-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+  }
+
+  @media (min-width: 640px) {
+    .focus-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .focus-card {
+    padding: 1.35rem;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .focus-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.68rem;
+  }
+
+  .focus-code {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .focus-scope {
+    color: var(--ink-3);
+  }
+
+  .focus-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+
+  .focus-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    line-height: 1.58;
+  }
+
+  /* CV preview */
+  .cv-preview {
+    border-top: 1px solid var(--rule);
+  }
+
+  .cv-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1.25rem;
+    padding: 1.15rem 0.25rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+    transition: background-color 0.15s;
+  }
+
+  @media (min-width: 640px) {
+    .cv-row {
+      grid-template-columns: 10.5rem minmax(0, 1fr) auto;
+    }
+  }
+
+  .cv-row:hover {
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+
+  .cv-row-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  .cv-row-role {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.32rem;
+    line-height: 1.2;
+  }
+
+  .cv-row-org {
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+
+  .cv-row-arrow {
+    color: var(--ink-3);
+    transition: transform 0.15s, color 0.15s;
+  }
+
+  .cv-row:hover .cv-row-arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  /* Writing preview */
+  .writing-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .post-list {
+    border-top: 1px solid var(--rule);
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1.25rem;
+    padding: 1.15rem 0.25rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+    transition: background-color 0.15s;
+  }
+
+  @media (min-width: 640px) {
+    .post-row {
+      grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    }
+  }
+
+  .post-row:hover {
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+
+  .post-date {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  .post-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .post-excerpt {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+
+  .post-arrow {
+    color: var(--ink-3);
+    transition: transform 0.15s, color 0.15s;
+  }
+
+  .post-row:hover .post-arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .empty-writing {
+    padding: 1.75rem;
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .empty-tag {
+    margin: 0;
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .empty-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.55rem;
+    line-height: 1.15;
+  }
+
+  .empty-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+    max-width: 56ch;
+    line-height: 1.62;
+  }
+
+  .empty-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.4rem;
+  }
+</style>

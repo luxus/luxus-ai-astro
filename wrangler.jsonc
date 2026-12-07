@@ -1,15 +1,37 @@
 {
-	"compatibility_date": "2026-03-12",
-	"compatibility_flags": [
-		"global_fetch_strictly_public"
-	],
+	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "luxus",
-	"main": "@astrojs/cloudflare/entrypoints/server",
-	"assets": {
-		"directory": "./dist",
-		"binding": "ASSETS"
+	"main": "./src/worker.ts",
+	"compatibility_date": "2026-03-12",
+	"compatibility_flags": ["nodejs_compat"],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "luxus-emdash"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "luxus-emdash-media"
+		}
+	],
+	// Co-editing rooms, one Durable Object per entry being edited
+	"durable_objects": {
+		"bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }]
+	},
+	"exports": {
+		"EmDashRoom": { "type": "durable-object", "storage": "sqlite" }
+	},
+	// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
+	// "worker_loaders": [{ "binding": "LOADER" }],
+	"triggers": {
+		"crons": ["* * * * *"]
 	},
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"traces": {
+			"enabled": true
+		}
 	}
 }

@@ -1,0 +1,234 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "luxus.ai",
+		"description": "Personal site, CV dossier, and blog for Kai Löhnert",
+		"author": "Kai Löhnert"
+	},
+	"settings": {
+		"title": "Kai Löhnert — luxus.ai",
+		"tagline": "Cybersecurity engineering, architecture, and field notes from Zürich."
+	},
+	"collections": [
+		{
+			"slug": "posts",
+			"label": "Posts",
+			"labelSingular": "Post",
+			"urlPattern": "/blog/{slug}",
+			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "featured_image",
+					"label": "Featured Image",
+					"type": "image"
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "excerpt",
+					"label": "Excerpt",
+					"type": "text",
+					"searchable": true
+				}
+			]
+		},
+		{
+			"slug": "cv_entries",
+			"label": "CV Entries",
+			"labelSingular": "CV Entry",
+			"urlPattern": "/cv#{slug}",
+			"supports": ["drafts", "revisions"],
+			"admin": {
+				"listColumns": ["organization", "category", "period", "sort_order"]
+			},
+			"fields": [
+				{
+					"slug": "role",
+					"label": "Role / Credential",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "organization",
+					"label": "Organization / Scope",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "category",
+					"label": "Category",
+					"type": "string",
+					"required": true,
+					"defaultValue": "experience"
+				},
+				{
+					"slug": "period",
+					"label": "Period",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "location",
+					"label": "Location",
+					"type": "string"
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "highlights",
+					"label": "Highlights (one per line)",
+					"type": "text"
+				},
+				{
+					"slug": "tags",
+					"label": "Tags (comma-separated)",
+					"type": "string"
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sort Order",
+					"type": "integer",
+					"defaultValue": 10
+				}
+			]
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "tag",
+			"label": "Tags",
+			"labelSingular": "Tag",
+			"hierarchical": false,
+			"collections": ["posts"],
+			"terms": [
+				{ "slug": "security", "label": "Security" },
+				{ "slug": "architecture", "label": "Architecture" },
+				{ "slug": "cloud", "label": "Cloud" },
+				{ "slug": "ai", "label": "AI" },
+				{ "slug": "notes", "label": "Notes" }
+			]
+		}
+	],
+	"bylines": [
+		{
+			"id": "byline-kai",
+			"slug": "kai-loehnert",
+			"displayName": "Kai Löhnert"
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "Primary Navigation",
+			"items": [
+				{ "type": "custom", "label": "Overview", "url": "/" },
+				{ "type": "custom", "label": "CV", "url": "/cv" },
+				{ "type": "custom", "label": "Blog", "url": "/blog" }
+			]
+		}
+	],
+	"content": {
+		"posts": [],
+		"cv_entries": [
+			{
+				"id": "cv-security-engineering",
+				"slug": "cybersecurity-engineering-architecture",
+				"status": "published",
+				"data": {
+					"role": "Cybersecurity Engineer & Security Architect",
+					"organization": "Independent & Enterprise Advisory",
+					"category": "experience",
+					"period": "Present",
+					"location": "Zürich, Switzerland",
+					"summary": "Designing defensive systems, threat models, and resilient cloud architectures by approaching every control from an adversarial perspective.",
+					"highlights": "Architecting zero-trust access boundaries, identity-first infrastructure, and segmented cloud environments.\nConducting offensive-informed security reviews and posture assessments across modern application stacks.\nBridging engineering depth and executive risk communication for regulated European organizations.",
+					"tags": "Threat Modeling, Zero Trust, Cloud Security, Adversarial Thinking",
+					"sort_order": 1
+				}
+			},
+			{
+				"id": "cv-enterprise-security-sales",
+				"slug": "enterprise-cybersecurity-sales-presales",
+				"status": "published",
+				"data": {
+					"role": "Cybersecurity Sales & Technical Presales",
+					"organization": "Enterprise Security (Switzerland & DACH)",
+					"category": "experience",
+					"period": "Prior · Multi-Year",
+					"location": "Zürich, Switzerland",
+					"summary": "Partnered with security leadership and infrastructure teams across Switzerland and Europe to scope, validate, and land enterprise security programs.",
+					"highlights": "Translated complex architectural risks into measurable business outcomes for CISOs, CTOs, and procurement stakeholders.\nLed technical discovery, proof-of-value engagements, and security posture workshops across AWS and Azure workloads.\nManaged full-cycle enterprise pipelines with direct technical credibility in the room.",
+					"tags": "Enterprise Presales, Security Posture, Stakeholder Alignment, DACH",
+					"sort_order": 2
+				}
+			},
+			{
+				"id": "cv-ai-detection-research",
+				"slug": "ai-systems-threat-detection",
+				"status": "published",
+				"data": {
+					"role": "Applied AI Security & Cloud Systems Builder",
+					"organization": "Independent Research & Tooling",
+					"category": "experience",
+					"period": "Ongoing",
+					"location": "Zürich, Switzerland",
+					"summary": "Exploring the intersection of autonomous agents, edge compute, and automated threat detection—building practical defenses and auditing AI-native attack surfaces.",
+					"highlights": "Building edge-native web and agent workflows on Cloudflare Workers, D1, R2, and Durable Objects.\nEvaluating prompt injection, tool-boundary enforcement, and identity isolation in agentic systems.\nPublishing technical notes and open-source experiments at github.com/luxus.",
+					"tags": "AI Security, Cloudflare Workers, Threat Detection, TypeScript",
+					"sort_order": 3
+				}
+			},
+			{
+				"id": "cv-technical-foundations",
+				"slug": "computer-science-systems-foundations",
+				"status": "published",
+				"data": {
+					"role": "Computer Science, Networking & Systems Security",
+					"organization": "Technical Foundations & Continuous Study",
+					"category": "education",
+					"period": "Foundations",
+					"location": "Germany & Switzerland",
+					"summary": "Grounded in network protocols, operating systems, applied cryptography, and offensive/defensive security methodology.",
+					"highlights": "Core focus on TCP/IP internals, Linux hardening, identity federation, and modern web security.\nCross-cultural background (German × Thai) shaping direct technical communication across international teams.",
+					"tags": "Linux, Networking, Identity & Access, Cryptography",
+					"sort_order": 4
+				}
+			},
+			{
+				"id": "cv-certifications-credentials",
+				"slug": "security-cloud-credentials",
+				"status": "published",
+				"data": {
+					"role": "Cloud & Offensive/Defensive Security Credentials",
+					"organization": "Professional Certifications (Editable in EmDash)",
+					"category": "certification",
+					"period": "Verified",
+					"location": "Remote / Zürich",
+					"summary": "Maintain and expand formal industry certifications, credentials, and training records directly in EmDash CMS at /_emdash/admin.",
+					"highlights": "Replace or duplicate this entry in EmDash CMS with specific certificate IDs, dates, and issuing bodies.\nSupports Experience, Education, and Certification filtering automatically.",
+					"tags": "AWS, Azure, Zero Trust, EmDash CMS",
+					"sort_order": 5
+				}
+			}
+		]
+	}
+}

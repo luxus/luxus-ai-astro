@@ -1,0 +1,43 @@
+---
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={`404 — ${SITE.brand}`} description="Page not found.">
+  <section class="band">
+    <div class="frame section-pad not-found">
+      <p class="eyebrow">404 / Not Found</p>
+      <h1 class="display-title">Route not indexed.</h1>
+      <p class="not-found-copy">
+        The requested document does not exist or has moved during the site rewrite.
+      </p>
+      <div class="not-found-actions">
+        <a href="/" class="btn btn--primary">Overview</a>
+        <a href="/cv" class="btn btn--ghost">Curriculum Vitae</a>
+        <a href="/blog" class="btn btn--ghost">Blog</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .not-found-copy {
+    margin: 0;
+    color: var(--ink-2);
+    max-width: 48ch;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+</style>

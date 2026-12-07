@@ -1,0 +1,242 @@
+---
+import { loadPosts } from '../../data/posts';
+import { SITE } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/format';
+
+const cursor = Astro.url.searchParams.get('cursor') || undefined;
+const { posts, nextCursor, cacheHint } = await loadPosts({ limit: 20, cursor });
+
+if (cacheHint && Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+---
+
+<BaseLayout
+  title={`Blog — ${SITE.name}`}
+  description={`Notes on cybersecurity architecture, cloud infrastructure, and applied AI by ${SITE.name}.`}
+>
+  <section class="band">
+    <div class="frame section-pad blog-head">
+      <div>
+        <p class="eyebrow">02 / Blog</p>
+        <h1 class="display-title blog-title">Field Notes</h1>
+        <p class="blog-lead">
+          Writing on cybersecurity engineering, zero-trust architecture, cloud systems, and AI.
+        </p>
+      </div>
+      <div class="blog-head-actions">
+        <a href="/rss.xml" class="btn btn--ghost">RSS Feed</a>
+        <a href="/_emdash/admin/content/posts/new" class="btn btn--ghost">New Post (CMS)</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="frame section-pad">
+      {
+        posts.length === 0 ? (
+          <div class="empty-card">
+            <p class="eyebrow">Archive Empty</p>
+            <h2 class="section-title empty-heading">
+              {cursor ? 'End of archive.' : 'No published entries yet.'}
+            </h2>
+            <p class="empty-body">
+              {cursor
+                ? 'There are no older articles beyond this page.'
+                : 'This section is powered by EmDash CMS and ready whenever you start publishing posts.'}
+            </p>
+            <div class="empty-actions">
+              {cursor ? (
+                <a href="/blog" class="btn btn--primary">Back to Latest</a>
+              ) : (
+                <>
+                  <a href="/_emdash/admin" class="btn btn--primary">Open EmDash Admin</a>
+                  <a href="/cv" class="btn btn--ghost">View Curriculum Vitae</a>
+                </>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <ol class="archive-list">
+              {posts.map((post) => (
+                <li class="archive-item">
+                  <a href={`/blog/${post.slug}`} class="archive-link">
+                    <span class="archive-date mono">
+                      {formatDate(post.publishedAt) || 'Draft'}
+                    </span>
+                    <div class="archive-main">
+                      <h2 class="archive-title">{post.title}</h2>
+                      {post.excerpt && <p class="archive-excerpt">{post.excerpt}</p>}
+                      {post.tags.length > 0 && (
+                        <div class="archive-tags">
+                          {post.tags.map((tag) => (
+                            <span class="chip">{tag.label}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <span class="archive-arrow mono" aria-hidden="true">Read &rarr;</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+
+            {(cursor || nextCursor) && (
+              <nav class="pagination" aria-label="Pagination">
+                {cursor ? (
+                  <a href="/blog" class="btn btn--ghost">&larr; First page</a>
+                ) : (
+                  <span />
+                )}
+                {nextCursor && (
+                  <a
+                    href={`/blog?cursor=${encodeURIComponent(nextCursor)}`}
+                    class="btn btn--primary"
+                  >
+                    Older posts &rarr;
+                  </a>
+                )}
+              </nav>
+            )}
+          </>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .blog-title {
+    margin-top: 0.75rem;
+  }
+
+  .blog-lead {
+    margin: 0.85rem 0 0;
+    font-size: 1.02rem;
+    color: var(--ink-2);
+    max-width: 54ch;
+  }
+
+  .blog-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .empty-card {
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    max-width: 44rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .empty-heading {
+    margin-top: 0.2rem;
+  }
+
+  .empty-body {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.65;
+    max-width: 52ch;
+  }
+
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .archive-item {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .archive-link {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem 1.75rem;
+    padding: 1.5rem 0.25rem;
+    align-items: start;
+    transition: background-color 0.15s;
+  }
+
+  @media (min-width: 720px) {
+    .archive-link {
+      grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    }
+  }
+
+  .archive-link:hover {
+    background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+  }
+
+  .archive-date {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    padding-top: 0.35rem;
+  }
+
+  .archive-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+    line-height: 1.15;
+  }
+
+  .archive-excerpt {
+    margin: 0.45rem 0 0;
+    font-size: 0.94rem;
+    color: var(--ink-2);
+    max-width: 62ch;
+    line-height: 1.6;
+  }
+
+  .archive-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .archive-arrow {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    padding-top: 0.35rem;
+    transition: color 0.15s, transform 0.15s;
+  }
+
+  .archive-link:hover .archive-arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2rem;
+  }
+</style>
