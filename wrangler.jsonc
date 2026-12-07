@@ -7,7 +7,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "luxus-emdash"
+			"database_name": "luxus-emdash",
+			"database_id": "c9c2e247-6a7f-4d1e-a26a-d6908688fe29"
 		}
 	],
 	"r2_buckets": [
